@@ -382,6 +382,47 @@ RSpec.describe(AdequateCryptoAddress, :aggregate_failures) do
       end
     end
 
+    describe 'Nano' do
+      # The genesis account and the burn address, both well-known, plus a
+      # random key; all three pass checkAddress of the nanocurrency JS library.
+      let(:genesis) { 'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3' }
+      let(:burn) { 'nano_1111111111111111111111111111111111111111111111111111hifc8npp' }
+      let(:random) { 'nano_3iw57ng9pi51ojt5kz5g8yzxsy79dyiqx7u3q19heasx9mfix11i5gx119qj' }
+
+      it 'validates addresses across currency aliases' do
+        [:XNO, :nano, :Nano, :xno].each do |currency|
+          expect(described_class).to be_valid(genesis, currency)
+        end
+        expect(described_class).to be_valid(burn, :xno)
+        expect(described_class).to be_valid(random, :nano)
+      end
+
+      it 'accepts the legacy xrb_ prefix' do
+        expect(described_class).to be_valid(genesis.sub('nano_', 'xrb_'), :xno)
+      end
+
+      it 'exposes the address type' do
+        expect(described_class.address_type(genesis, :xno)).to eq(:nano)
+        expect(described_class.address_type("#{genesis[0..-2]}4", :xno)).to be_nil
+      end
+
+      it 'validates wrong addresses' do
+        # Single-character checksum mutations of real addresses.
+        expect(described_class).not_to be_valid("#{genesis[0..-2]}4", :xno)
+        expect(described_class).not_to be_valid("#{burn[0..-2]}q", :nano)
+        # Characters outside Nano's alphabet (0, 2, l, v), upper case, prefix, first character.
+        expect(described_class).not_to be_valid("#{genesis[0..-3]}0v", :xno)
+        expect(described_class).not_to be_valid(genesis.upcase, :xno)
+        expect(described_class).not_to be_valid(genesis.sub('nano_', 'xno_'), :xno)
+        expect(described_class).not_to be_valid(genesis.sub('nano_3', 'nano_5'), :xno)
+        # Wrong length, trailing characters, nil and empty.
+        expect(described_class).not_to be_valid(genesis[0..-2], :xno)
+        expect(described_class).not_to be_valid("#{genesis}\n", :xno)
+        expect(described_class).not_to be_valid(nil, :xno)
+        expect(described_class).not_to be_valid('', :xno)
+      end
+    end
+
     describe 'Monero' do
       # Standard mainnet address is the published getmonero.org donation address.
       # The integrated and subaddress vectors are structurally valid (Keccak
