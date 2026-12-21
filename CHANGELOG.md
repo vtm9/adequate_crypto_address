@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Nano (XNO)** validation: `nano_` and legacy `xrb_` account addresses in
+  Nano's base32 alphabet, with the 5-byte BLAKE2b checksum of the public key.
+  Currency names: `xno`, `nano`. Type: `:nano`. BLAKE2b is a small pure-Ruby
+  implementation (`Utils::Blake2b`), so no new dependency.
+
 ## [0.3.0] - 2026-09-02
 
 ### Added
